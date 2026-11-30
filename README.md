@@ -21,7 +21,7 @@ One-time setup: Settings → Pages → Source: **GitHub Actions**, then Custom d
 Both live in the `window.CARTWHEEL` block at the top of `index.html`:
 
 - `appOrigin`: where the web app lives (`https://app.cartwheel.fit`). Sign up, Sign in, Privacy and Support point at it. The page's own `href`s carry the same value so it works with scripts off, so update both.
-- `appStoreUrl`: the App Store listing. Empty, the App Store links read "App Store, coming soon" and go nowhere; an `https://` URL turns them into links.
+- `appStoreUrl`: the App Store listing. Empty, the App Store links read "App Store, coming soon" and go nowhere; an `https://` URL turns them into links. The two App Store `href`s in the page carry the same URL so they work with scripts off, so update both.
 
 ## Keeping it honest
 
