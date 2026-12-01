@@ -59,6 +59,10 @@
       --accent: #ef7d3c;
       --on-accent: #2a0f00;
       --accent-tint: rgba(239, 125, 60, 0.13);
+      --iris: #b2a0f5;
+      --danger: #ff6b9a;
+      --amber: #ecd35a;
+      --chart2: #4660f3;
       --elevation: none;
       --phone-shadow: 0 32px 64px -32px rgb(0 0 0 / 0.7);
 
@@ -81,6 +85,10 @@
         --accent: #a5450e;
         --on-accent: #ffffff;
         --accent-tint: rgba(165, 69, 14, 0.11);
+        --iris: #5b3fc4;
+        --danger: #a8104f;
+        --amber: #6b6400;
+        --chart2: #317cf8;
         --elevation: 0 1px 2px 0 rgb(10 14 12 / 0.08);
         --phone-shadow: 0 32px 64px -32px rgb(23 34 74 / 0.45);
         color-scheme: light;
@@ -98,6 +106,10 @@
       --accent: #a5450e;
       --on-accent: #ffffff;
       --accent-tint: rgba(165, 69, 14, 0.11);
+      --iris: #5b3fc4;
+      --danger: #a8104f;
+      --amber: #6b6400;
+      --chart2: #317cf8;
       --elevation: 0 1px 2px 0 rgb(10 14 12 / 0.08);
       --phone-shadow: 0 32px 64px -32px rgb(23 34 74 / 0.45);
       color-scheme: light;
@@ -200,7 +212,7 @@
 
     /* How it works: three numbered steps, hairline between them */
     .steps { margin-top: 40px; display: grid; }
-    .steps li { padding: 24px 0; border-top: 1px solid var(--separator); display: grid; grid-template-columns: 40px 1fr; gap: 0 12px; }
+    .steps li { padding: 24px 0; border-top: 1px solid var(--separator); display: grid; grid-template-columns: 40px 1fr; gap: 0 12px; align-content: start; }
     .steps li:last-child { border-bottom: 1px solid var(--separator); }
     .steps .num { font-size: 18px; color: var(--accent); line-height: 1.3; }
     .steps h3 { font: 600 20px/1.25 var(--sans); letter-spacing: -0.3px; }
@@ -212,33 +224,294 @@
       .steps p { grid-column: 1; }
     }
 
-    /* Memory: the History screen beside what a connected AI can do */
+    /* Memory: a working phone (drawn in HTML with example data, not a capture) beside what a
+       connected AI can do, and an example chat that streams in once when it scrolls into view. */
     .memory .sheet { display: grid; gap: 48px; align-items: center; }
-    .memory .phone { --phone-w: min(280px, 72vw); order: 2; }
+    .memory .device { order: 2; }
     @media (min-width: 880px) {
       .memory .sheet { grid-template-columns: 300px 1fr; gap: 80px; }
-      .memory .phone { --phone-w: 300px; order: 0; }
+      .memory .device { order: 0; }
     }
     .can { margin-top: 32px; }
     .can li { padding: 14px 0; border-top: 1px solid var(--separator); font: 500 15px/1.35 var(--sans); }
     .can li:last-child { border-bottom: 1px solid var(--separator); }
     .can li span { color: var(--ink-secondary); font-weight: 400; }
 
+    /* The phone. The iOS app's screens, redrawn at about 0.78 of their size with example data:
+       the same layouts, labels and tokens as ios/Kata (see the README for which file each copies). */
+    .device { --phone-w: min(300px, 80vw); width: var(--phone-w); margin: 0 auto; }
+    .device figcaption { margin-top: 16px; text-align: center; font: 400 13px/1.35 var(--sans); color: var(--ink-secondary); }
+    .app {
+      position: relative; overflow: hidden; aspect-ratio: 720 / 1491;
+      border-radius: calc(var(--phone-w) * 0.137);
+      background: var(--background); color: var(--ink);
+      box-shadow: 0 0 0 1px var(--separator), var(--phone-shadow);
+      font: 400 13px/1.3 var(--sans); text-align: left;
+    }
+    .app [hidden], .chips[hidden] { display: none !important; }
+    :where(.app) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+    .app .num, .app .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .app svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .app-status {
+      position: absolute; z-index: 6; top: 0; left: 0; right: 0; height: 44px;
+      display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 34px;
+      background: var(--background); font: 600 13px/1 var(--sans); pointer-events: none;
+    }
+    .app:has(.app-sheet, .app-logger) .app-status { background: transparent; }
+    .app-status i { width: 22px; height: 11px; border-radius: 3px; border: 1px solid var(--ink-secondary); position: relative; }
+    .app-status i::after { content: ""; position: absolute; inset: 1.5px 6px 1.5px 1.5px; border-radius: 1.5px; background: var(--ink); }
+    .app-view {
+      position: absolute; inset: 0; overflow-y: auto; padding: 48px 16px 96px;
+      scrollbar-width: none; outline: none; background: var(--background);
+    }
+    .app-view::-webkit-scrollbar, .app-panel::-webkit-scrollbar, .app-scroll::-webkit-scrollbar { display: none; }
+    .app.has-dock .app-view { padding-bottom: 148px; }
+
+    /* Shared pieces: the screen title, section heads, quiet links, tiles and hairline rows. */
+    .app-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+    .app-t { font: 600 22px/1.2 var(--serif); letter-spacing: -0.3px; }
+    .app-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; color: var(--ink-secondary); }
+    .app-ico svg { width: 17px; height: 17px; }
+    .app-back { display: flex; align-items: center; gap: 2px; min-height: 32px; color: var(--accent); font-size: 14px; }
+    .app-back svg { width: 15px; height: 15px; stroke-width: 2; }
+    .app-meta { font-size: 11px; color: var(--ink-secondary); }
+    .app-quiet { font-size: 11px; color: var(--ink-secondary); }
+    .app-tile {
+      flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px;
+      background: var(--surface); color: var(--ink-secondary); font-size: 9px; letter-spacing: 1px;
+    }
+    .app-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 7px 0; border-top: 1px solid var(--separator); }
+    .app-row > :first-child { flex: 1; min-width: 0; }
+    .app-name { display: block; font: 500 13px/1.3 var(--sans); }
+    .app-sm { display: block; margin-top: 1px; font-size: 11px; line-height: 1.3; color: var(--ink-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app-end { flex: none; text-align: right; font: 400 11px/1.3 var(--mono); color: var(--ink-tertiary); white-space: nowrap; }
+    .app-chev { flex: none; width: 13px; height: 13px; color: var(--ink-tertiary); stroke-width: 2 !important; }
+
+    /* Home: the date, the routines (rotation first, the Up next row tinted), and the docked start. */
+    .app-routines { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+    .app-routines h3 { flex: 1; font: 600 16px/1.2 var(--sans); }
+    .app-chip { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 7px; background: var(--surface); font: 500 12px/1 var(--sans); }
+    .app-chip b { font-weight: 400; color: var(--ink-secondary); }
+    .app-group { display: flex; align-items: center; gap: 6px; margin-top: 14px; min-height: 30px; }
+    .app-group svg { width: 14px; height: 14px; color: var(--ink-tertiary); }
+    .app-group h4 { flex: 1; font: 600 14px/1.2 var(--sans); }
+    .app-group h4 span { font-weight: 400; color: var(--ink-tertiary); }
+    .app-rt { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 0; border-top: 1px solid var(--separator); }
+    .app-rt > .num { font-size: 11px; color: var(--ink-tertiary); }
+    .app-rt .app-end b { display: block; font: 600 9px/1.3 var(--sans); color: var(--accent); }
+    .app-rt.is-next { position: relative; border-top-color: transparent; }
+    .app-rt.is-next::before { content: ""; position: absolute; inset: 0 -8px; z-index: -1; border-radius: 8px; background: var(--accent-tint); }
+    .app-rt.is-next > .num { color: var(--accent); }
+    .app-rt.is-next + .app-rt { border-top-color: transparent; }
+    .app-list { position: relative; z-index: 0; }
+    .app-dock {
+      position: absolute; z-index: 2; left: 16px; right: 16px; bottom: 78px;
+      display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px;
+      border-radius: 12px; background: var(--surface); font: 500 13px/1 var(--sans);
+    }
+    .app-dock b { font: 400 18px/1 var(--sans); color: var(--accent); }
+
+    /* Sheets: the routine sheet and the workout itself. */
+    .app-sheet { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: flex-end; background: rgb(0 0 0 / 0.42); }
+    .app-sheet > .app-dim { flex: 1; min-height: 50px; }
+    .app-panel {
+      display: flex; flex-direction: column; max-height: calc(100% - 50px); overflow-y: auto; scrollbar-width: none;
+      padding: 6px 16px 28px; border-radius: 18px 18px 0 0; background: var(--surface);
+    }
+    .app-grab { flex: none; display: block; width: 100%; height: 18px; }
+    .app-grab::before { content: ""; display: block; width: 34px; height: 4px; margin: 4px auto 0; border-radius: 2px; background: var(--ink-tertiary); opacity: 0.6; }
+    .app-panel .app-hd { min-height: 32px; }
+    .app-x { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--raised); color: var(--ink-secondary); }
+    .app-x svg { width: 12px; height: 12px; stroke-width: 2; }
+    .app-panel h3 { margin-top: 6px; font: 600 18px/1.25 var(--sans); }
+    .app-ex { display: flex; align-items: center; gap: 10px; min-height: 40px; border-top: 1px solid var(--separator); }
+    .app-ex:first-of-type { margin-top: 10px; }
+    .app-ex .app-name { flex: 1; min-width: 0; font-weight: 400; }
+    .app-ex .app-end { min-width: 44px; }
+    .app-ex .scheme { width: 32px; text-align: right; font-size: 12px; color: var(--ink); }
+    .app-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 42px; margin-top: 16px; border-radius: 12px; background: var(--accent) !important; color: var(--on-accent) !important; font: 600 13px/1 var(--sans) !important; text-align: center !important; }
+    .app-btn2 { display: flex; align-items: center; justify-content: center; height: 42px; margin-top: 8px; border-radius: 12px; background: var(--raised); font: 500 13px/1 var(--sans); }
+
+    .app-logger { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: rgb(0 0 0 / 0.42); }
+    .app-logger > .app-dim { flex: none; height: 46px; }
+    .app-logger .app-panel { flex: 1; max-height: none; padding: 6px 0 0; overflow: hidden; background: var(--background); }
+    .app-bar { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; min-height: 34px; padding: 0 12px; }
+    .app-bar .app-ico { width: 28px; height: 28px; }
+    .app-bar .clock { text-align: center; font: 500 14px/1 var(--mono); }
+    .app-finish { justify-self: end; color: var(--accent) !important; font: 600 12px/1 var(--sans) !important; }
+    .app-scroll { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 4px 12px 24px; }
+    .app-exh { display: flex; align-items: center; gap: 6px; margin-top: 14px; min-height: 30px; }
+    .app-exh h4 { flex: 1; font: 600 13px/1.2 var(--sans); }
+    .app-exh h4 span { margin-left: 4px; color: var(--ink-secondary); font-weight: 400; }
+    .app-exh .app-tile { width: 26px; height: 26px; }
+    .app-exh .plus { font: 400 16px/1 var(--sans); letter-spacing: 0; }
+    .app-set { display: grid; grid-template-columns: 20px 50px 1fr 1fr 24px; align-items: center; gap: 6px; min-height: 44px; margin: 0 -12px; padding: 0 12px; border-top: 1px solid var(--separator); }
+    .app-set > .k { font: 400 12px/1 var(--mono); color: var(--ink-tertiary); }
+    .app-set > .p { font: 400 11px/1 var(--mono); color: var(--ink-tertiary); }
+    .app-set > .v { font-size: 10px; color: var(--ink-secondary); white-space: nowrap; }
+    .app-set > .v b { margin-right: 3px; font: 400 16px/1 var(--mono); color: var(--ink-tertiary); }
+    .app-set.is-live { background: linear-gradient(var(--accent-tint), var(--accent-tint)), var(--surface); }
+    .app-set.is-live > .k { color: var(--accent); }
+    .app-set.is-done > .k { color: var(--ink-secondary); }
+    .app-set.is-live > .v b, .app-set.is-done > .v b { color: var(--ink); }
+    .app-set > .k.w { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 5px; background: color-mix(in srgb, var(--amber) 15%, transparent); color: var(--amber); font-weight: 600; font-size: 10px; }
+    .app-ring { position: relative; justify-self: end; width: 22px; height: 22px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+    .app-ring::before { content: ""; position: absolute; inset: -10px; }
+    .is-live .app-ring { border: 1.5px solid var(--accent); }
+    .is-done .app-ring { background: var(--ink); border-color: var(--ink); }
+    .is-done .app-ring::after {
+      content: ""; position: absolute; left: 7px; top: 3.5px; width: 5px; height: 10px;
+      border: solid var(--background); border-width: 0 2px 2px 0; transform: rotate(45deg);
+    }
+    .app-cancel { display: block; margin: 14px auto 0; min-height: 32px; font-size: 12px; color: var(--ink-secondary) !important; }
+    .app-alert { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; background: rgb(0 0 0 / 0.35); }
+    .app-alert > div { width: 210px; border-radius: 14px; background: var(--raised); text-align: center; overflow: hidden; }
+    .app-alert p { padding: 16px 14px 14px; font: 600 13px/1.3 var(--sans); }
+    .app-alert button { display: block; width: 100%; min-height: 40px; border-top: 1px solid var(--separator) !important; text-align: center !important; font-size: 13px; color: var(--accent) !important; }
+    .app-alert button.danger { color: var(--danger) !important; }
+
+    /* The drawer pill: the open workout, above the tab bar on every tab until it ends. */
+    .app-pill {
+      position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 76px;
+      display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px;
+      border-radius: 23px; background: var(--surface); box-shadow: 0 0 0 1px var(--separator), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+    }
+    .app-pill > i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .app-pill > .info { flex: 1; min-width: 0; }
+    .app-pill .app-name { font-size: 12px; }
+    .app-pill .app-sm { color: var(--ink-secondary); }
+    .app-pill .clock { font: 400 12px/1 var(--mono); }
+    .app-pill .up { font-size: 13px; color: var(--ink-secondary); }
+
+    /* Library and an exercise: a segmented control, letter sections, tabs of sets and records. */
+    .app-count { margin-top: 2px; font: 500 10px/1.3 var(--sans); color: var(--ink-tertiary); }
+    .app-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; margin-top: 12px; padding: 2px; border-radius: 8px; background: var(--surface); }
+    .app-seg > * { display: grid; place-items: center; min-height: 26px; border-radius: 6px; font: 500 11px/1 var(--sans); color: var(--ink-secondary); text-align: center; }
+    .app-seg [aria-selected="true"], .app-seg .on { background: var(--raised); color: var(--ink); }
+    .app-search { display: flex; align-items: center; gap: 6px; height: 32px; margin-top: 10px; padding: 0 10px; border-radius: 8px; background: var(--surface); font-size: 12px; color: var(--ink-tertiary); }
+    .app-search svg { width: 13px; height: 13px; }
+    .app-letter { margin-top: 12px; padding-bottom: 4px; font: 500 10px/1.3 var(--sans); color: var(--ink-tertiary); }
+    .app-lib { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 7px 0; border-bottom: 1px solid var(--separator); }
+    .app-lib > span:first-child { flex: 1; min-width: 0; }
+    .app-lib .app-sm { color: var(--ink-secondary); }
+    .app-verdict { margin-top: 10px; font-size: 12px; }
+    .app-verdict span { color: var(--ink-secondary); }
+    .app-tabbed { margin-top: 6px; }
+    .app-sess { padding: 9px 0 8px; border-bottom: 1px solid var(--separator); }
+    .app-sess > div { display: flex; align-items: baseline; gap: 8px; }
+    .app-sess > div .app-name { flex: 1; min-width: 0; }
+    .app-sess > div span:not(.app-name):not(.app-end) { font-size: 11px; color: var(--ink-secondary); }
+    .app-line { display: flex; align-items: center; gap: 10px; margin-top: 4px; font: 400 11px/1.3 var(--mono); }
+    .app-line > span:first-child { width: 14px; color: var(--ink-tertiary); }
+    .app-badge { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 4px; background: color-mix(in srgb, var(--amber) 15%, transparent); color: var(--amber) !important; font: 600 9px/1 var(--mono); }
+    .app-records { width: 100%; margin-top: 8px; border-collapse: collapse; }
+    .app-records th { padding: 6px 0; text-align: left; font: 500 10px/1.3 var(--sans); color: var(--ink-tertiary); }
+    .app-records td { padding: 9px 0; border-top: 1px solid var(--separator); font: 400 12px/1.2 var(--mono); }
+    .app-records td:nth-child(2) { color: var(--amber); }
+    .app-records td:last-child, .app-records th:last-child { text-align: right; color: var(--ink-tertiary); }
+    .app-about { display: grid; gap: 10px; margin-top: 12px; font-size: 12px; line-height: 1.45; color: var(--ink-secondary); }
+    .app-related { display: block; width: 100%; padding: 11px 0; border-bottom: 1px solid var(--separator); font-size: 13px; }
+
+    /* History: the streak line, sessions per week stacked by kind, then the log. */
+    .app-chart { display: flex; align-items: flex-end; gap: 4px; height: 44px; margin-top: 14px; }
+    .app-chart > span { flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; height: 100%; }
+    .app-chart i { display: block; border-radius: 2px; background: var(--ink-tertiary); }
+    .app-chart i.s1 { background: var(--accent); }
+    .app-chart i.s2 { background: var(--chart2); }
+    .app-legend { display: flex; gap: 12px; margin-top: 6px; font-size: 11px; }
+    .app-legend span { display: flex; align-items: center; gap: 5px; }
+    .app-legend i { width: 7px; height: 7px; border-radius: 1.5px; }
+    .app-logh { margin-top: 18px; padding-bottom: 4px; font: 600 11px/1.3 var(--sans); }
+    .app-pr { margin-left: 6px; font: 500 10px/1 var(--sans); color: var(--amber); }
+    .app-hist { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 7px 0; border-bottom: 1px solid var(--separator); }
+    .app-hist > span:first-child { flex: 1; min-width: 0; }
+    .app-hist .app-sm { color: var(--ink-secondary); }
+
+    /* Plan: three sections of lines, each with its own Edit, then the block as one row. */
+    .app-psec { display: flex; align-items: baseline; justify-content: space-between; padding-top: 12px; }
+    .app-psec:first-of-type { padding-top: 4px; }
+    .app-psec h4 { font: 500 10px/1.3 var(--sans); color: var(--ink-tertiary); }
+    .app-pl { display: flex; gap: 0; padding: 7px 0; font-size: 14px; line-height: 1.3; }
+    .app-pl > span:first-child { flex: none; width: 16px; padding-top: 1px; font: 400 12px/1.3 var(--mono); color: var(--ink-tertiary); }
+    .app-pl.rule, .app-more { border-top: 1px solid var(--separator); }
+    .app-more { display: block; width: 100%; padding: 8px 0; font-size: 11px; color: var(--ink-secondary) !important; }
+    .app-block { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; margin-top: 18px; padding: 7px 0; border-top: 1px solid var(--separator); border-bottom: 1px solid var(--separator); }
+    .app-block > span:first-child { flex: 1; }
+    .app-block .app-name { font-size: 14px; }
+    .app-block .app-sm { color: var(--ink-secondary); }
+
+    /* The block: its weeks (this one marked), time away from Claude, accessories, the way out. */
+    .app-wkh { margin-top: 16px; padding-bottom: 4px; font: 500 11px/1.3 var(--sans); color: var(--ink-secondary); }
+    .app-wk { display: flex; align-items: center; gap: 0; width: 100%; min-height: 46px; padding: 6px 0; border-top: 1px solid var(--separator); }
+    .app-wk > .num { flex: none; width: 16px; font-size: 11px; color: var(--ink-tertiary); }
+    .app-wk > span:nth-child(2) { flex: 1; min-width: 0; }
+    .app-wk .app-name { font: 400 14px/1.3 var(--sans); }
+    .app-wk .app-sm { color: var(--ink-secondary); white-space: normal; }
+    .app-wk.past .app-name { color: var(--ink-tertiary); }
+    .app-wk .now { flex: none; font-size: 11px; color: var(--accent); }
+    .app-wk .rm { flex: none; font-size: 11px; color: var(--ink-secondary); }
+    .app-wk .app-sm em { font-style: normal; color: var(--iris); }
+    .app-days { padding: 0 0 8px 21px; }
+    .app-days p { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 12px; color: var(--ink-secondary); }
+    .app-days p span { font-size: 11px; color: var(--ink-tertiary); }
+    .app-days .move { margin-top: 4px; font-size: 11px; color: var(--ink-secondary); }
+    .app-add { display: block; padding: 10px 0; border-top: 1px solid var(--separator); font-size: 11px; color: var(--ink-secondary); }
+    .app-acc { padding: 7px 0; border-top: 1px solid var(--separator); font-size: 14px; }
+    .app-acc:first-of-type { border-top: 0; }
+    .app-acc span, .app-away > span:first-child { display: inline-block; width: 16px; color: var(--ink-tertiary); }
+    .app-hrow { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--separator); font-size: 14px; }
+    .app-hrow span { font: 400 11px/1.6 var(--mono); color: var(--ink-tertiary); }
+    .app-end-block { display: block; margin-top: 18px; padding: 10px 0; border-top: 1px solid var(--separator); font-size: 14px; color: var(--danger); }
+
+    .app-tabs {
+      position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px;
+      border-radius: 28px; background: var(--surface); box-shadow: 0 0 0 1px var(--separator), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+    }
+    .app-tabs button {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 46px;
+      border-radius: 24px; font-size: 10px; font-weight: 500; color: var(--ink-secondary) !important; text-align: center;
+    }
+    .app-tabs svg { width: 20px; height: 20px; }
+    .app-tabs [aria-current="page"] { background: var(--raised); color: var(--ink) !important; }
+    .app-tabs [aria-current="page"] svg { stroke: var(--accent); }
+    .app :focus-visible { outline-offset: -2px; }
+
+    /* The example chat. Plays once when it scrolls into view; a chip replays it with another question. */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 32px; }
+    .chip {
+      min-height: 44px; padding: 0 16px; border-radius: 22px; cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); background: transparent;
+      font: 500 14px/1.2 var(--sans); color: var(--ink);
+    }
+    .chip:hover { border-color: var(--ink-secondary); }
+    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--background); }
     .chat {
       margin-top: 32px; padding: 20px; border-radius: 12px;
       background: var(--surface); box-shadow: var(--elevation);
       max-width: 480px;
     }
+    .chips:not([hidden]) + .chat { margin-top: 16px; }
     .chat .q { justify-self: end; margin-left: auto; width: fit-content; max-width: 85%; padding: 10px 14px; border-radius: 12px; background: var(--raised); font: 500 15px/1.35 var(--sans); }
     .chat .used { margin-top: 16px; font: 400 13px/1.35 var(--sans); color: var(--ink-secondary); }
     .chat .used img { display: inline-block; width: 12px; height: 14px; margin-right: 6px; vertical-align: -2px; }
+    .chat .used.reading img { animation: reading 1s ease-in-out infinite alternate; }
     .chat .used b { color: var(--ink); font-weight: 500; }
     .chat .rows { margin-top: 12px; display: grid; }
     .chat .rows span { padding: 8px 0; border-top: 1px solid var(--separator); font: 400 13px/1.35 var(--sans); color: var(--ink-secondary); }
     .chat .rows b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
     .chat .rows strong { font-weight: 500; color: var(--ink); }
     .chat .a { margin-top: 12px; font-size: 15px; line-height: 1.5; }
+    .chat .wrote { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--separator); }
+    .chat .wrote p { display: flex; gap: 12px; margin-top: 6px; font-size: 14px; line-height: 1.4; }
+    .chat .wrote .h { margin-top: 0; font-size: 13px; color: var(--ink-secondary); }
+    .chat .wrote .num { min-width: 2.6em; color: var(--accent); }
     .chat .from { margin-top: 12px; font: 400 13px/1.35 var(--sans); color: var(--ink-secondary); }
+    .chat .wait { opacity: 0; transform: translateY(4px); }
+    .chat .q, .chat .used, .chat .rows span, .chat .wrote p { transition: opacity 0.3s ease, transform 0.3s ease; }
+    .caret { display: inline-block; width: 0.5em; height: 1.05em; margin-left: 2px; vertical-align: -0.15em; background: var(--ink-secondary); animation: caret 0.9s steps(1) infinite; }
+    @keyframes reading { from { opacity: 1; } to { opacity: 0.3; } }
+    @keyframes caret { 50% { opacity: 0; } }
 
     /* Yours to keep */
     .keep { margin-top: 40px; display: grid; }
@@ -328,7 +601,7 @@
             <span class="num" aria-hidden="true">3</span>
             <div>
               <h3>Your coach remembers</h3>
-              <p>Ask about your training and it answers from your log: every session, plus the goals and constraints you’ve written down.</p>
+              <p>Traveling? Tell it what the hotel gym has. It already has your goals, your block and your last twelve weeks.</p>
             </div>
           </li>
         </ol>
@@ -337,11 +610,21 @@
 
     <section class="memory" aria-labelledby="h-memory">
       <div class="sheet">
-        <figure class="phone">
-          <picture>
-            <source data-light media="(prefers-color-scheme: light)" srcset="img/history-light.webp">
-            <img src="img/history-dark.webp" width="720" height="1491" alt="History: a 12-week streak, sessions per week as a bar chart, and a workout log of push days, two marked PR." loading="lazy">
-          </picture>
+        <figure class="device">
+          <div class="app" data-app role="group" aria-label="A working demo of Cartwheel on iPhone, with example data">
+            <div class="app-status" aria-hidden="true"><span>9:41</span><i></i></div>
+            <div class="app-view" data-screen tabindex="-1"></div>
+            <div class="app-dock" data-dock aria-hidden="true" hidden><b>+</b>Start an empty workout</div>
+            <button type="button" class="app-pill" data-pill aria-label="Resume workout" hidden></button>
+            <nav class="app-tabs" data-tabs aria-label="App tabs">
+              <button type="button" data-tab="exercises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 6.5v11M17 6.5v11M20 9v6M7 12h10"/></svg>Exercises</button>
+              <button type="button" data-tab="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>History</button>
+              <button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10.5 12 4.5l7.5 6v9h-5v-5h-5v5h-5z"/></svg>Home</button>
+              <button type="button" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-1.5-1.3-4-2-7.5-2v13c3.5 0 6 .7 7.5 2 1.5-1.3 4-2 7.5-2V5c-3.5 0-6 .7-7.5 2zM12 7v13"/></svg>Plan</button>
+            </nav>
+            <div data-layer></div>
+          </div>
+          <figcaption>Tap around · example data</figcaption>
         </figure>
         <div>
           <h2 id="h-memory">Then ask your AI.</h2>
@@ -352,18 +635,31 @@
             <li>Creates routines and suggests changes to yours</li>
             <li>Never logs a workout for you <span>· logging stays yours</span></li>
           </ul>
-          <figure class="chat" aria-label="An example question in Claude or ChatGPT, answered from a Cartwheel log">
-            <p class="q">Why has my squat stalled?</p>
-            <p class="used"><img src="mark.svg" alt="" width="12" height="14">Read <b>12 sessions</b> and <b>1 constraint</b> from Cartwheel</p>
-            <div class="rows" aria-hidden="true">
-              <span>Oct 21 · squat <b>120 kg × 5</b></span>
-              <span>Oct 28 · squat <b>120 kg × 5</b></span>
-              <span>Nov 04 · squat <b>120 kg × 4</b></span>
-              <span>Since Oct 14 · <strong>sore left knee</strong></span>
+          <div class="ask" data-ask>
+            <div class="chips" role="group" aria-label="Example questions" data-chips hidden>
+              <button type="button" class="chip" data-pick="trip" aria-pressed="true">Hotel gym this week</button>
+              <button type="button" class="chip" data-pick="stall" aria-pressed="false">Why has my squat stalled?</button>
+              <button type="button" class="chip" data-pick="block" aria-pressed="false">Plan my next six weeks</button>
             </div>
-            <p class="a">Three weeks at 120 with your knee note on. Hold the weight and add a pause squat until the knee clears.</p>
-            <p class="from">Example</p>
-          </figure>
+            <figure class="chat" data-chat aria-live="polite" aria-label="An example conversation in Claude or ChatGPT, answered from a Cartwheel log">
+              <p class="q" data-q>In Denver Dec 7–11. The hotel gym has dumbbells to 25 kg, a bench and a treadmill. 45 minutes a day.</p>
+              <p class="used" data-used><img src="mark.svg" alt="" width="12" height="14"><span>Read <b>12 sessions</b>, <b>1 goal</b> and <b>1 constraint</b> from Cartwheel</span></p>
+              <div class="rows" data-rows>
+                <span>Goal · squat <b>140 kg</b> by March</span>
+                <span>Block · week <b>3</b> of <b>6</b>, strength</span>
+                <span>Nov 25 · squat <b>120 kg × 4</b></span>
+                <span>Since Oct 14 · <strong>sore left knee</strong></span>
+              </div>
+              <p class="a" data-a>Three 45-minute sessions that hold your squat and press for the week. Dumbbells stop at 25 kg, so the work is tempo and pauses, not load. Split squats stay out while your knee note is on.</p>
+              <div class="wrote" data-wrote>
+                <p class="h">Added to your plan as time away, Dec 7–11</p>
+                <p><span class="num">Mon</span><span>Strength · dumbbell full body, tempo goblet squats</span></p>
+                <p><span class="num">Wed</span><span>Run · treadmill, easy 30 minutes</span></p>
+                <p><span class="num">Fri</span><span>Strength · dumbbell full body, paused presses</span></p>
+              </div>
+              <p class="from">Example</p>
+            </figure>
+          </div>
         </div>
       </div>
     </section>
@@ -625,6 +921,513 @@
       var scheme = window.matchMedia('(prefers-color-scheme: light)')
       if (scheme.addEventListener) scheme.addEventListener('change', function () { draw(frame) })
     })()
+  </script>
+  <script>
+    // The phone in "Then ask your AI.": the iOS app's Home, Plan, Library and History, redrawn
+    // with example data. Today is Wednesday 2 December. A routine opens its sheet, Start opens the
+    // workout, the grabber tucks it into the drawer pill, and Finish files it in History.
+    (function () {
+      var app = document.querySelector('[data-app]');
+      if (!app) return;
+      var screen = app.querySelector('[data-screen]');
+      var tabs = app.querySelector('[data-tabs]');
+      var dock = app.querySelector('[data-dock]');
+      var pill = app.querySelector('[data-pill]');
+      var layer = app.querySelector('[data-layer]');
+
+      var I = {
+        gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>',
+        folder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg>',
+        chev: '<svg class="app-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>',
+        back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>',
+        x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+        timer: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4"/></svg>',
+        search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>'
+      };
+
+      // Exercises: group, equipment, last top weight, weekly step, reps, sets, warm-up.
+      var EX = {
+        'Back squat': { g: 'Legs', e: 'Barbell', w: 120, s: 0, r: 5, n: 4, warm: 60,
+          about: ['A barbell squat with the bar high on the back. The main lift for legs and the hips.',
+            'Brace, sit down between the heels, keep the chest up.', 'Stand up through the whole foot.'] },
+        'Romanian deadlift': { g: 'Legs', e: 'Barbell', w: 87.5, s: 2.5, r: 8, n: 3,
+          about: ['A hip hinge for the hamstrings and glutes, from the top down.',
+            'Soft knees, push the hips back, bar close to the legs.', 'Stop when the hips stop moving back.'] },
+        'Hamstring curl': { g: 'Legs', e: 'Machine', w: 37.5, s: 2.5, r: 10, n: 3 },
+        'Overhead press': { g: 'Shoulders', e: 'Barbell', w: 47.5, s: 2.5, r: 6, n: 4 },
+        'Incline dumbbell press': { g: 'Chest', e: 'Dumbbell', w: 24, s: 2, r: 10, n: 3 },
+        'Face pull': { g: 'Shoulders', e: 'Cable', w: 25, s: 0, r: 15, n: 3 },
+        'Deadlift': { g: 'Back', e: 'Barbell', w: 150, s: 5, r: 3, n: 3 },
+        'Box squat': { g: 'Legs', e: 'Barbell', w: 100, s: 2.5, r: 5, n: 3 },
+        'Calf raise': { g: 'Legs', e: 'Machine', w: 60, s: 0, r: 12, n: 3 },
+        'Bench press': { g: 'Chest', e: 'Barbell', w: 85, s: 2.5, r: 5, n: 4 },
+        'Barbell row': { g: 'Back', e: 'Barbell', w: 75, s: 2.5, r: 8, n: 3 },
+        'Lat pulldown': { g: 'Back', e: 'Cable', w: 65, s: 2.5, r: 10, n: 3 }
+      };
+      // The rotation, in order, with the weekday each one lands on and its last four dates.
+      var ROT = [
+        { name: 'Lower A', ex: ['Back squat', 'Romanian deadlift', 'Hamstring curl'], ago: 7, day: 'Wed', dates: [25, 18, 11, 4] },
+        { name: 'Upper B', ex: ['Overhead press', 'Incline dumbbell press', 'Face pull'], ago: 5, day: 'Fri', dates: [27, 20, 13, 6] },
+        { name: 'Lower B', ex: ['Deadlift', 'Box squat', 'Calf raise'], ago: 4, day: 'Sat', dates: [28, 21, 14, 7] },
+        { name: 'Upper A', ex: ['Bench press', 'Barbell row', 'Lat pulldown'], ago: 2, day: 'Mon', dates: [30, 23, 16, 9] }
+      ];
+      var next = 0;
+      ROT.forEach(function (rt) {
+        rt.ex.forEach(function (name) {
+          var x = EX[name];
+          x.routine = rt.name;
+          x.hist = rt.dates.map(function (d, k) {
+            var w = x.w - k * x.s, sets = [];
+            if (x.warm) sets.push({ w: x.warm, r: 5, warm: true });
+            for (var i = 0; i < x.n; i++) sets.push({ w: w, r: x.r });
+            return { name: rt.name, date: rt.day + ' ' + d + ' Nov', sets: sets };
+          });
+        });
+      });
+
+      var squat = EX['Back squat'].hist;
+      squat[3].sets.forEach(function (set) { if (!set.warm) set.w = 117.5; });
+      squat[0].sets[4].r = 4;
+      function lastSet(x) { var s = x.hist[0].sets; return s[s.length - 1]; }
+
+      var WEEKS = [[3, 1], [4, 0], [3, 1], [4, 1], [3, 2], [4, 2], [3, 2], [4, 2], [3, 2], [4, 2], [4, 2], [1, 1]];
+      var LOG = [
+        ['Bouldering', 'Climbing · 1:28:00 · 14 climbs', 'Tue 1 Dec'],
+        ['Upper A', 'Strength · 58:40 · 10 sets', 'Mon 30 Nov', true],
+        ['Lower B', 'Strength · 1:04:10 · 9 sets', 'Sat 28 Nov'],
+        ['Upper B', 'Strength · 55:20 · 10 sets', 'Fri 27 Nov'],
+        ['Bouldering', 'Climbing · 1:32:00 · 16 climbs', 'Thu 26 Nov'],
+        ['Lower A', 'Strength · 52:00 · 11 sets', 'Wed 25 Nov'],
+        ['Bouldering', 'Climbing · 1:20:00 · 11 climbs', 'Tue 24 Nov'],
+        ['Upper A', 'Strength · 57:15 · 10 sets', 'Mon 23 Nov'],
+        ['Lower B', 'Strength · 1:01:30 · 9 sets', 'Sat 21 Nov'],
+        ['Upper B', 'Strength · 54:05 · 10 sets', 'Fri 20 Nov'],
+        ['Bouldering', 'Climbing · 1:25:00 · 12 climbs', 'Thu 19 Nov'],
+        ['Lower A', 'Strength · 50:40 · 11 sets', 'Wed 18 Nov'],
+        ['Bouldering', 'Climbing · 1:30:00 · 15 climbs', 'Tue 17 Nov'],
+        ['Upper A', 'Strength · 56:10 · 10 sets', 'Mon 16 Nov']
+      ];
+      var PLAN = [
+        { h: 'Training for', goals: true, lines: ['Squat 140 kg by March', 'First V5 by spring', 'Stay consistent through the holidays'] },
+        { h: 'Working around', lines: ['Sore left knee, no deep knee bend under load', 'Away Dec 7–11, hotel gym'] },
+        { h: 'Worth knowing', lines: ['Lifts Mon, Wed, Fri and Sat mornings', 'Climbs Tuesday and Thursday evenings', 'Home gym: rack, barbell, plates to 160 kg'] }
+      ];
+      var BLOCK_WEEKS = ['Nov 16–22', 'Nov 23–29', 'Nov 30–Dec 6', 'Dec 7–13', 'Dec 14–20', 'Dec 21–27'];
+      var DAYS = ['Upper A', 'Lower A', 'Upper B', 'Lower B'];
+      var AWAY = [['Dumbbells to 25 kg: goblet squat, RDL, row', 'Open'], ['Upper A on dumbbells', 'Routine'], ['Treadmill intervals, 20 min', 'Cardio']];
+
+      var S = { tab: 'home', sub: { plan: null, exercises: null }, detail: 'History', more: {}, week: null, away: false, sheet: null, workout: null, alert: false };
+      var lastKey = '', clock = null;
+
+      function w(x) { return String(x); }
+      function kg(x) { return w(x) + ' kg'; }
+      function ago(n) { return n === 0 ? 'Today' : n === 1 ? 'Yesterday' : n + 'd'; }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function fmtClock(secs) {
+        secs = Math.max(0, Math.floor(secs));
+        var h = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60), s = secs % 60;
+        return h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+      }
+      function elapsed() { return S.workout ? (Date.now() - S.workout.started) / 1000 : 0; }
+      function routine(name) { for (var i = 0; i < ROT.length; i++) if (ROT[i].name === name) return ROT[i]; }
+
+      // Home
+      function rtRow(rt, i) {
+        var up = i === next;
+        return '<button type="button" class="app-rt' + (up ? ' is-next' : '') + '" data-open="' + rt.name + '">' +
+          '<span class="num">' + (i + 1) + '</span>' +
+          '<span><span class="app-name">' + rt.name + '</span><span class="app-sm">' + rt.ex.join(' · ') + '</span></span>' +
+          '<span class="app-end">' + (up ? '<b>Up next</b>' : '') + ago(rt.ago) + '</span></button>';
+      }
+      function home() {
+        return '<div class="app-hd"><h3 class="app-t">Wednesday, 2 Dec</h3><span class="app-ico" aria-hidden="true">' + I.gear + '</span></div>' +
+          '<div class="app-routines"><h3>Routines</h3><span class="app-chip" aria-hidden="true"><b>+</b>Routine</span><span class="app-tile" aria-hidden="true">•••</span></div>' +
+          '<div class="app-group">' + I.folder + '<h4>Rotation<span> (4)</span></h4><span class="app-tile" aria-hidden="true">•••</span></div>' +
+          '<div class="app-list">' + ROT.map(rtRow).join('') + '</div>' +
+          '<div class="app-group"><h4>Other</h4></div>' +
+          '<div class="app-rt"><span></span><span><span class="app-name">Bouldering</span><span class="app-sm">Climbing · 90 min</span></span><span class="app-end">Yesterday</span></div>';
+      }
+      function sheet() {
+        var rt = routine(S.sheet);
+        return '<div class="app-sheet"><button type="button" class="app-dim" data-act="close" aria-label="Close"></button>' +
+          '<div class="app-panel" role="dialog" aria-label="' + rt.name + '" tabindex="-1">' +
+          '<span class="app-grab" aria-hidden="true"></span>' +
+          '<div class="app-hd"><button type="button" class="app-x" data-act="close" aria-label="Close">' + I.x + '</button><span class="app-quiet">Edit</span></div>' +
+          '<h3>' + rt.name + '</h3>' +
+          rt.ex.map(function (name) {
+            var x = EX[name];
+            return '<div class="app-ex"><span class="app-name">' + name + '</span><span class="app-end">' + kg(lastSet(x).w) + '</span><span class="scheme num">' + x.n + '×' + x.r + '</span></div>';
+          }).join('') +
+          '<button type="button" class="app-btn" data-act="start">' + (S.workout ? 'Resume ' + S.workout.name : 'Start ' + rt.name) + '</button>' +
+          '<span class="app-btn2">Log a past workout</span></div></div>';
+      }
+
+      // The workout
+      function startWorkout(rt) {
+        var sets = [];
+        rt.ex.forEach(function (name) {
+          var x = EX[name];
+          var before = x.hist[0].sets, k = 0;
+          function prev() { var p = before[k++]; return p ? w(p.w) + '×' + p.r : '—'; }
+          if (x.warm) sets.push({ ex: name, w: x.warm, r: 5, warm: true, prev: prev() });
+          for (var i = 0; i < x.n; i++) sets.push({ ex: name, w: x.w + x.s, r: x.r, prev: prev() });
+        });
+        S.workout = { name: rt.name, ex: rt.ex, sets: sets, started: Date.now(), open: true };
+        S.sheet = null;
+        clock = setInterval(tick, 1000);
+      }
+      function live() { var s = S.workout.sets; for (var i = 0; i < s.length; i++) if (!s[i].done) return i; return -1; }
+      function doneCount() { return S.workout.sets.filter(function (s) { return s.done; }).length; }
+      function logger() {
+        var wk = S.workout, now = live(), t = fmtClock(elapsed());
+        var body = wk.ex.map(function (name) {
+          var rows = [], n = 0, all = true;
+          wk.sets.forEach(function (s, i) {
+            if (s.ex !== name) return;
+            if (!s.done) all = false;
+            var label = s.warm ? '<span class="k w">W</span>' : '<span class="k">' + (++n) + '</span>';
+            var cls = s.done ? ' is-done' : i === now ? ' is-live' : '';
+            rows.push('<div class="app-set' + cls + '">' + label + '<span class="p">' + s.prev + '</span>' +
+              '<span class="v"><b>' + w(s.w) + '</b>kg</span><span class="v"><b>' + s.r + '</b>reps</span>' +
+              '<button type="button" class="app-ring" data-set="' + i + '" aria-pressed="' + !!s.done + '" aria-label="' + name + ', ' + (s.warm ? 'warm-up' : 'set ' + n) + ', ' + kg(s.w) + ' for ' + s.r + '"></button></div>');
+          });
+          return '<div class="app-exh"><h4>' + name + (all ? '<span>✓</span>' : '') + '</h4><span class="app-tile plus" aria-hidden="true">+</span><span class="app-tile" aria-hidden="true">•••</span></div>' + rows.join('');
+        }).join('');
+        return '<div class="app-logger"><button type="button" class="app-dim" data-act="tuck" aria-label="Minimise workout"></button>' +
+          '<div class="app-panel" role="dialog" aria-label="' + wk.name + ' workout" tabindex="-1">' +
+          '<button type="button" class="app-grab" data-act="tuck" aria-label="Minimise workout"></button>' +
+          '<div class="app-bar"><span class="app-ico" aria-hidden="true">' + I.timer + '</span><span class="clock" data-clock>' + t + '</span><button type="button" class="app-finish" data-act="finish">Finish</button></div>' +
+          '<div class="app-scroll">' + body +
+          '<button type="button" class="app-btn" data-act="finish">Finish workout · <span class="num" data-clock>' + t + '</span></button>' +
+          '<button type="button" class="app-cancel" data-act="cancel">Cancel workout</button></div></div></div>';
+      }
+      function pillHtml() {
+        var wk = S.workout, i = live(), ex = i < 0 ? wk.ex[wk.ex.length - 1] : wk.sets[i].ex;
+        return '<i></i><span class="info"><span class="app-name">' + wk.name + '</span><span class="app-sm">' + doneCount() + ' of ' + wk.sets.length + ' sets · ' + ex + '</span></span>' +
+          '<span class="clock" data-clock>' + fmtClock(elapsed()) + '</span><span class="up" aria-hidden="true">▴</span>';
+      }
+      function tick() { app.querySelectorAll('[data-clock]').forEach(function (el) { el.textContent = fmtClock(elapsed()); }); }
+      function endWorkout(keep) {
+        var wk = S.workout;
+        clearInterval(clock);
+        if (keep) {
+          var n = doneCount(), rt = routine(wk.name), i = ROT.indexOf(rt);
+          LOG.unshift([wk.name, 'Strength · ' + fmtClock(elapsed()) + ' · ' + n + (n === 1 ? ' set' : ' sets'), 'Wed 2 Dec']);
+          WEEKS[11][0]++;
+          rt.ago = 0;
+          next = (i + 1) % ROT.length;
+          wk.ex.forEach(function (name) {
+            var sets = wk.sets.filter(function (s) { return s.ex === name && s.done; });
+            if (!sets.length) return;
+            EX[name].hist.unshift({ name: wk.name, date: 'Wed 2 Dec', sets: sets });
+            var top = sets.filter(function (s) { return !s.warm; }).pop();
+            if (top) { EX[name].w = top.w; EX[name].r = top.r; }
+          });
+        }
+        S.workout = null; S.alert = false;
+        go('home');
+      }
+
+      // Plan and the block
+      function plan() {
+        return '<div class="app-hd"><h3 class="app-t">Plan</h3><span class="app-ico" aria-hidden="true">⋯</span></div>' +
+          PLAN.map(function (sec, k) {
+            var cap = sec.goals ? 3 : 2, open = S.more[k], shown = open ? sec.lines : sec.lines.slice(0, cap);
+            var lines = shown.map(function (t, i) {
+              return '<p class="app-pl' + (sec.goals || i ? ' rule' : '') + '"><span>' + (sec.goals ? i + 1 : '·') + '</span><span>' + t + '</span></p>';
+            }).join('');
+            var more = sec.lines.length > cap ? '<button type="button" class="app-more" data-more="' + k + '" aria-expanded="' + !!open + '">' + (open ? 'Show less' : (sec.lines.length - cap) + ' more') + '</button>' : '';
+            return '<div class="app-psec"><h4>' + sec.h + '</h4><span class="app-quiet">Edit</span></div>' + lines + more;
+          }).join('') +
+          '<button type="button" class="app-block" data-sub="block"><span><span class="app-name">Strength</span><span class="app-sm">Week 3 of 6</span></span>' + I.chev + '</button>';
+      }
+      function dayStatus(name, week) {
+        if (week < 2) return 'Done';
+        if (week > 2) return '';
+        var rt = routine(name), i = ROT.indexOf(rt);
+        return rt.ago <= 2 ? 'Done' : i === next ? 'Up next' : '';
+      }
+      function block() {
+        var weeks = BLOCK_WEEKS.map(function (dates, k) {
+          var done = DAYS.filter(function (d) { return dayStatus(d, k) === 'Done'; }).length;
+          var meta = k < 2 ? dates + ' · 4 of 4 days' : k === 2 ? dates + ' · ' + done + ' of 4 days so far' : dates + ' · 4 days';
+          var open = S.week === k;
+          var row = '<button type="button" class="app-wk' + (k < 2 ? ' past' : '') + '" data-week="' + k + '" aria-expanded="' + open + '">' +
+            '<span class="num">' + (k + 1) + '</span><span><span class="app-name">Week ' + (k + 1) + '</span><span class="app-sm">' + meta + '</span></span>' +
+            (k === 2 ? '<span class="now">This week</span>' : '') + '</button>';
+          if (open) row += '<div class="app-days">' + DAYS.map(function (d) { return '<p>' + d + '<span>' + dayStatus(d, k) + '</span></p>'; }).join('') +
+            (k === 2 ? '' : '<p class="move">Move to this week</p>') + '</div>';
+          if (k === 3) row += away();
+          return row;
+        }).join('');
+        return '<button type="button" class="app-back" data-pop>' + I.back + 'Plan</button>' +
+          '<div class="app-hd"><h3 class="app-t">Strength</h3><span class="app-quiet">Edit</span></div>' +
+          '<p class="app-meta">6 weeks · ends about Dec 27</p>' +
+          '<p class="app-wkh">Weeks</p>' + weeks +
+          '<span class="app-add">Add time away</span>' +
+          '<p class="app-wkh">Accessories this block</p>' +
+          ['Hamstring curl', 'Calf raise', 'Face pull'].map(function (n) { return '<p class="app-acc"><span>·</span>' + n + '</p>'; }).join('') +
+          '<p class="app-wkh">History</p>' +
+          '<p class="app-hrow">Past blocks<span>1 ›</span></p><p class="app-hrow">Versions<span>2 ›</span></p>' +
+          '<span class="app-end-block">End this block</span>';
+      }
+      function away() {
+        return '<button type="button" class="app-wk app-away" data-away aria-expanded="' + S.away + '"><span>·</span>' +
+          '<span><span class="app-name">Away · Denver</span><span class="app-sm">Dec 7–11 · 3 sessions from <em>Claude</em></span></span><span class="rm">Remove</span></button>' +
+          (S.away ? '<div class="app-days">' + AWAY.map(function (a) { return '<p>' + a[0] + '<span>' + a[1] + '</span></p>'; }).join('') + '</div>' : '');
+      }
+
+      // Library and an exercise
+      function library() {
+        var names = Object.keys(EX).sort(), letter = '', out = '';
+        names.forEach(function (name) {
+          var x = EX[name];
+          if (name[0] !== letter) { letter = name[0]; out += '<p class="app-letter">' + letter + '</p>'; }
+          out += '<button type="button" class="app-lib" data-ex="' + name + '"><span><span class="app-name">' + name + '</span><span class="app-sm">' + x.g + ' · ' + x.e + '</span></span>' +
+            '<span class="app-end">' + kg(lastSet(x).w) + ' × ' + lastSet(x).r + '</span></button>';
+        });
+        return '<div class="app-hd"><h3 class="app-t">Library</h3></div><p class="app-count">' + names.length + ' exercises</p>' +
+          '<div class="app-seg"><span class="on">Exercises</span><span>Workout types</span></div>' +
+          '<div class="app-search">' + I.search + 'Search exercises</div>' + out;
+      }
+      function exercise(name) {
+        var x = EX[name], tab = S.detail, body = '';
+        if (tab === 'History') {
+          body = x.hist.map(function (h) {
+            var n = 0;
+            return '<div class="app-sess"><div><span class="app-name">' + h.name + '</span><span>' + h.sets.length + ' sets</span><span class="app-end">' + h.date + '</span></div>' +
+              h.sets.map(function (s) {
+                return '<p class="app-line"><span>' + (s.warm ? '<span class="app-badge">W</span>' : ++n) + '</span><span>' + kg(s.w) + ' × ' + s.r + '</span></p>';
+              }).join('') + '</div>';
+          }).join('');
+        } else if (tab === 'Records') {
+          var best = {};
+          x.hist.slice().reverse().forEach(function (h) {
+            h.sets.forEach(function (set) { if (!set.warm && (!best[set.r] || set.w > best[set.r].w)) best[set.r] = { w: set.w, date: h.date }; });
+          });
+          body = '<table class="app-records"><thead><tr><th>Reps</th><th>Best load</th><th>Date</th></tr></thead><tbody>' +
+            Object.keys(best).sort(function (a, b) { return a - b; }).filter(function (r) {
+              return !Object.keys(best).some(function (o) { return +o > +r && best[o].w >= best[r].w; });
+            }).map(function (r) {
+              return '<tr><td>' + r + '</td><td>' + kg(best[r].w) + '</td><td>' + best[r].date + '</td></tr>';
+            }).join('') + '</tbody></table>';
+        } else if (tab === 'Related') {
+          body = Object.keys(EX).filter(function (n) { return n !== name && EX[n].g === x.g; }).map(function (n) {
+            return '<button type="button" class="app-related" data-ex="' + n + '">' + n + '</button>';
+          }).join('');
+        } else {
+          body = x.about ? '<div class="app-about">' + x.about.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>'
+            : '<p class="app-about">No reference notes for this exercise yet.</p>';
+        }
+        var verdict = x.s ? 'Progressing' : 'Flat';
+        return '<button type="button" class="app-back" data-pop>' + I.back + 'Library</button>' +
+          '<div class="app-hd"><h3 class="app-t">' + name + '</h3></div>' +
+          '<p class="app-meta">Strength · ' + x.e + '</p>' +
+          '<p class="app-verdict">' + verdict + '<span> · last 4 weeks vs prior 4</span></p>' +
+          '<div class="app-seg" role="tablist">' + ['About', 'History', 'Records', 'Related'].map(function (t) {
+            return '<button type="button" role="tab" data-detail="' + t + '" aria-selected="' + (t === tab) + '">' + t + '</button>';
+          }).join('') + '</div><div class="app-tabbed">' + body + '</div>';
+      }
+
+      // History
+      function history() {
+        var unit = 6, bars = WEEKS.map(function (wk) {
+          return '<span>' + (wk[0] ? '<i class="s1" style="height:' + wk[0] * unit + 'px"></i>' : '') + (wk[1] ? '<i class="s2" style="height:' + wk[1] * unit + 'px"></i>' : '') + '</span>';
+        }).join('');
+        var week = WEEKS[11][0] + WEEKS[11][1];
+        return '<div class="app-hd"><h3 class="app-t">History</h3></div>' +
+          '<p class="app-meta">12-week streak · ' + week + ' sessions this week</p>' +
+          '<div class="app-chart" aria-hidden="true">' + bars + '</div>' +
+          '<p class="app-meta" style="margin-top:8px">Sessions per week · 12 weeks</p>' +
+          '<div class="app-legend"><span><i style="background:var(--accent)"></i>Strength</span><span><i style="background:var(--chart2)"></i>Climbing</span></div>' +
+          '<p class="app-logh">Workout log</p>' +
+          LOG.map(function (r) {
+            return '<div class="app-hist"><span><span class="app-name">' + r[0] + (r[3] ? '<span class="app-pr">PR</span>' : '') + '</span><span class="app-sm">' + r[1] + '</span></span><span class="app-end">' + r[2] + '</span></div>';
+          }).join('');
+      }
+
+      // Drawing
+      function key() { return S.tab + ':' + (S.sub[S.tab] || ''); }
+      function draw(focus) {
+        var k = key(), top = k === lastKey ? screen.scrollTop : 0;
+        var sub = S.sub[S.tab];
+        screen.innerHTML = S.tab === 'home' ? home() : S.tab === 'plan' ? (sub ? block() : plan())
+          : S.tab === 'exercises' ? (sub ? exercise(sub) : library()) : history();
+        screen.setAttribute('aria-label', S.tab === 'exercises' ? (sub || 'Library') : sub === 'block' ? 'Strength block' : S.tab[0].toUpperCase() + S.tab.slice(1));
+        screen.scrollTop = top;
+        if (k !== lastKey && focus) screen.focus({ preventScroll: true });
+        lastKey = k;
+        tabs.querySelectorAll('[data-tab]').forEach(function (b) {
+          if (b.getAttribute('data-tab') === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+        });
+        dock.hidden = S.tab !== 'home' || !!S.workout;
+        pill.hidden = !S.workout || S.workout.open;
+        if (!pill.hidden) pill.innerHTML = pillHtml();
+        app.classList.toggle('has-dock', !dock.hidden || !pill.hidden);
+        var scroller = layer.querySelector('.app-scroll'), st = scroller ? scroller.scrollTop : 0, had = layer.innerHTML !== '';
+        layer.innerHTML = (S.sheet ? sheet() : '') + (S.workout && S.workout.open ? logger() : '') +
+          (S.alert ? '<div class="app-alert" role="alertdialog" aria-label="Discard workout?"><div><p>Discard workout?</p><button type="button" data-act="keep">Keep training</button><button type="button" class="danger" data-act="discard">Discard</button></div></div>' : '');
+        scroller = layer.querySelector('.app-scroll');
+        if (scroller) scroller.scrollTop = st;
+        if (!had && layer.innerHTML) { var p = layer.querySelector('[role=dialog]'); if (p) p.focus({ preventScroll: true }); }
+      }
+      function go(tab) {
+        if (S.tab === tab) S.sub[tab] = null;
+        S.tab = tab;
+        draw(true);
+      }
+
+      app.addEventListener('click', function (e) {
+        var t = e.target.closest('button');
+        if (!t || !app.contains(t)) return;
+        var d = t.dataset;
+        if (d.tab) return go(d.tab);
+        if (d.open) { S.sheet = d.open; return draw(); }
+        if (d.sub) { S.sub[S.tab] = d.sub; S.week = null; S.away = false; return draw(true); }
+        if (d.ex) { S.sub.exercises = d.ex; S.detail = 'History'; lastKey = ''; return draw(true); }
+        if (d.detail) { S.detail = d.detail; return draw(); }
+        if (d.more) { S.more[d.more] = !S.more[d.more]; return draw(); }
+        if (d.week) { S.week = S.week === +d.week ? null : +d.week; return draw(); }
+        if ('away' in d) { S.away = !S.away; return draw(); }
+        if ('pop' in d) { S.sub[S.tab] = null; return draw(true); }
+        if ('pill' in d) { S.workout.open = true; return draw(); }
+        if (d.set) { var s = S.workout.sets[+d.set]; s.done = !s.done; return draw(); }
+        switch (d.act) {
+          case 'close': S.sheet = null; return draw();
+          case 'start':
+            if (S.workout) { S.sheet = null; S.workout.open = true; } else startWorkout(routine(S.sheet));
+            return draw();
+          case 'tuck': S.workout.open = false; return draw();
+          case 'finish': return endWorkout(true);
+          case 'cancel': S.alert = true; return draw();
+          case 'keep': S.alert = false; return draw();
+          case 'discard': return endWorkout(false);
+        }
+      });
+      app.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        if (S.alert) S.alert = false; else if (S.sheet) S.sheet = null; else if (S.workout && S.workout.open) S.workout.open = false; else return;
+        draw();
+      });
+      draw();
+    })();
+
+    // The example chat: streams in once when it first scrolls into view, the way an AI answer
+    // arrives. A chip replays it with another question. With reduced motion, or without
+    // IntersectionObserver, the finished answer shows at once.
+    (function () {
+      var chat = document.querySelector('[data-chat]');
+      if (!chat) return;
+      var chips = document.querySelector('[data-chips]');
+      var q = chat.querySelector('[data-q]'), used = chat.querySelector('[data-used] span'), usedP = chat.querySelector('[data-used]');
+      var rows = chat.querySelector('[data-rows]'), a = chat.querySelector('[data-a]'), wrote = chat.querySelector('[data-wrote]');
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var S = {
+        trip: {
+          q: 'In Denver Dec 7–11. The hotel gym has dumbbells to 25 kg, a bench and a treadmill. 45 minutes a day.',
+          read: 'Read <b>12 sessions</b>, <b>1 goal</b> and <b>1 constraint</b> from Cartwheel',
+          rows: ['Goal · squat <b>140 kg</b> by March', 'Block · week <b>3</b> of <b>6</b>, strength', 'Nov 25 · squat <b>120 kg × 4</b>', 'Since Oct 14 · <strong>sore left knee</strong>'],
+          a: 'Three 45-minute sessions that hold your squat and press for the week. Dumbbells stop at 25 kg, so the work is tempo and pauses, not load. Split squats stay out while your knee note is on.',
+          h: 'Added to your plan as time away, Dec 7–11',
+          wrote: [['Mon', 'Strength · dumbbell full body, tempo goblet squats'], ['Wed', 'Run · treadmill, easy 30 minutes'], ['Fri', 'Strength · dumbbell full body, paused presses']]
+        },
+        stall: {
+          q: 'Why has my squat stalled?',
+          read: 'Read <b>12 sessions</b> and <b>1 constraint</b> from Cartwheel',
+          rows: ['Nov 11 · squat <b>120 kg × 5</b>', 'Nov 18 · squat <b>120 kg × 5</b>', 'Nov 25 · squat <b>120 kg × 4</b>', 'Since Oct 14 · <strong>sore left knee</strong>'],
+          a: 'Three weeks at 120 with your knee note on. Hold the weight and add a pause squat until the knee clears.',
+          h: 'Saved as a new routine. Yours is unchanged',
+          wrote: [['New', 'Lower A, with pause squats']]
+        },
+        block: {
+          q: 'Plan my next six weeks. I want to keep climbing twice a week.',
+          read: 'Read <b>18 sessions</b> and <b>2 goals</b> from Cartwheel',
+          rows: ['Goal · squat <b>140 kg</b> by March', 'Goal · <strong>first V5</strong> by spring', 'Last 8 weeks · climbing <b>2 ×</b> a week', 'Nov 30 · bench <b>85 kg × 5</b>'],
+          a: 'Three lifting days and two climbing days. Squat goes up 2.5 kg a week from 120. Climbing never lands the day after lower body.',
+          h: 'Proposed a block. It waits for you to start it',
+          wrote: [['6 wk', 'Strength and climbing, from Dec 28']]
+        }
+      };
+      var run = 0, busy = false, io = null;
+
+      function fill(s) {
+        q.textContent = s.q;
+        used.innerHTML = s.read;
+        rows.innerHTML = s.rows.map(function (r) { return '<span>' + r + '</span>'; }).join('');
+        a.textContent = s.a;
+        wrote.innerHTML = '<p class="h">' + s.h + '</p>' + s.wrote.map(function (w) {
+          return '<p><span class="num">' + w[0] + '</span><span>' + w[1] + '</span></p>';
+        }).join('');
+      }
+
+      // Fill in the whole answer, hold its height so the page doesn't jump, then hide the parts.
+      function prepare(s) {
+        chat.style.minHeight = '';
+        fill(s);
+        chat.style.minHeight = chat.offsetHeight + 'px';
+        chat.setAttribute('aria-busy', 'true');
+        var bits = [q, usedP].concat([].slice.call(rows.children), [].slice.call(wrote.querySelectorAll('p')));
+        bits.forEach(function (b) { b.classList.add('wait'); });
+        used.textContent = 'Reading your Cartwheel log';
+        usedP.classList.add('reading');
+        a.textContent = '';
+      }
+
+      function play(key) {
+        var s = S[key], id = ++run;
+        if (still.matches || !('IntersectionObserver' in window)) { chat.style.minHeight = ''; fill(s); usedP.classList.remove('reading'); busy = false; return; }
+        busy = true;
+        prepare(s);
+
+        var steps = [], words = s.a.split(/(\s+)/);
+        function at(ms, fn) { steps.push([ms, fn]); }
+        var t = 150;
+        at(t, function () { q.classList.remove('wait'); });
+        at(t += 500, function () { usedP.classList.remove('wait'); });
+        [].slice.call(rows.children).forEach(function (r) { at(t += 220, function () { r.classList.remove('wait'); }); });
+        at(t += 450, function () { used.innerHTML = s.read; usedP.classList.remove('reading'); });
+        t += 250;
+        var caret = document.createElement('span');
+        caret.className = 'caret';
+        caret.setAttribute('aria-hidden', 'true');
+        var text = document.createTextNode('');
+        at(t, function () { a.textContent = ''; a.appendChild(text); a.appendChild(caret); });
+        for (var i = 0; i < words.length;) {
+          var take = Math.random() < 0.6 ? 2 : 4, chunk = words.slice(i, i + take).join('');
+          i += take;
+          (function (c) { at(t += 35 + Math.random() * 45, function () { text.data += c; }); })(chunk);
+        }
+        at(t += 200, function () { caret.remove(); });
+        [].slice.call(wrote.querySelectorAll('p')).forEach(function (p) { at(t += 180, function () { p.classList.remove('wait'); }); });
+        at(t += 50, function () { busy = false; chat.removeAttribute('aria-busy'); a.textContent = s.a; });
+
+        steps.forEach(function (st) { setTimeout(function () { if (id === run) st[1](); }, st[0]); });
+      }
+
+      chips.hidden = false;
+      chips.addEventListener('click', function (e) {
+        var c = e.target.closest('[data-pick]');
+        if (!c) return;
+        if (io) io.disconnect();
+        chips.querySelectorAll('[data-pick]').forEach(function (b) { b.setAttribute('aria-pressed', b === c ? 'true' : 'false'); });
+        play(c.getAttribute('data-pick'));
+      });
+
+      if (!still.matches && 'IntersectionObserver' in window) {
+        // Hide the answer until it plays, so the first look is the stream and not a finished page.
+        busy = true;
+        prepare(S.trip);
+        var seen = false;
+        io = new IntersectionObserver(function (entries) {
+          if (seen || !entries[0].isIntersecting) return;
+          seen = true;
+          io.disconnect();
+          play('trip');
+        }, { threshold: 0.4 });
+        io.observe(chat);
+      }
+      window.addEventListener('resize', function () { if (!busy) chat.style.minHeight = ''; });
+    })();
   </script>
 </body>
 </html>
